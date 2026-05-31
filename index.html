@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MedCore Pharmacy System</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <div class="auth-screen active" id="auth-screen">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-icon">✚</div>
+        <div>
+          <div class="brand-name">MedCore</div>
+          <div class="brand-sub">Pharmacy Login</div>
+        </div>
+      </div>
+      <div class="auth-tabs">
+        <button id="auth-tab-login" class="active" onclick="showAuthTab('login')">Sign In</button>
+        <button id="auth-tab-register" onclick="showAuthTab('register')">Register</button>
+      </div>
+
+      <div class="auth-form" id="auth-login-form">
+        <div class="form-group"><label>Username</label><input type="text" id="login-username" placeholder="username"/></div>
+        <div class="form-group"><label>Password</label><input type="password" id="login-password" placeholder="password"/></div>
+        <div class="modal-actions auth-actions">
+          <button class="btn btn-primary" onclick="doLogin()">Sign In</button>
+        </div>
+        <p class="auth-note">Don't have an account? <button class="link-button" onclick="showAuthTab('register')">Create one</button></p>
+      </div>
+
+      <div class="auth-form hidden" id="auth-register-form">
+        <div class="form-group"><label>New Username</label><input type="text" id="register-username" placeholder="new username"/></div>
+        <div class="form-group"><label>Full Name</label><input type="text" id="register-fullname" placeholder="Juan dela Cruz"/></div>
+        <div class="form-group"><label>Contact</label><input type="text" id="register-contact" placeholder="0917-123-4567"/></div>
+        <div class="form-group"><label>Address</label><input type="text" id="register-address" placeholder="Cebu City"/></div>
+        <div class="form-group"><label>Password</label><input type="password" id="register-password" placeholder="password"/></div>
+        <div class="form-group"><label>Confirm Password</label><input type="password" id="register-password-confirm" placeholder="confirm password"/></div>
+        <div class="modal-actions auth-actions">
+          <button class="btn btn-ghost" onclick="showAuthTab('login')">Back</button>
+          <button class="btn btn-primary" onclick="registerUser()">Register</button>
+        </div>
+        <p class="auth-note">Already registered? <button class="link-button" onclick="showAuthTab('login')">Sign in</button></p>
+      </div>
+
+      <div class="auth-hint">
+        <strong>Tip:</strong> After registration, you'll land on a personalized pharmacy dashboard. Admins can manage stock, customers, suppliers, and join queries.
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar hidden">
+    <div class="brand">
+      <div class="brand-icon">✚</div>
+      <div>
+        <div class="brand-name">MedCore</div>
+        <div class="brand-sub">Pharmacy System</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <button class="nav-item active" onclick="showPage('dashboard')">
+        <span class="nav-icon">⬛</span> Dashboard
+      </button>
+      <button class="nav-item" onclick="showPage('medicines')">
+        <span class="nav-icon">💊</span> Medicines
+      </button>
+      <button class="nav-item" onclick="showPage('suppliers')" data-admin-only>
+        <span class="nav-icon">🏭</span> Suppliers
+      </button>
+      <button class="nav-item requires-auth" onclick="showPage('sell')">
+        <span class="nav-icon">🛒</span> Shop
+      </button>
+      <button class="nav-item" onclick="showPage('transactions')">
+        <span class="nav-icon">📋</span> Orders
+      </button>
+      <button class="nav-item" onclick="showPage('sql')" data-admin-only>
+        <span class="nav-icon">⬡</span> SQL Joins
+      </button>
+    </nav>
+    <div class="sidebar-footer">Pharmacy System</div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main hidden">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="page-title" id="pageTitle">Dashboard</div>
+      <div class="topbar-right">
+        <div class="clock" id="clock"></div>
+        <div class="role-badge" id="role-badge">Guest</div>
+        <div class="user-profile-menu">
+          <button class="user-badge" id="auth-badge" onclick="toggleProfileMenu()">Not signed in</button>
+          <div class="profile-dropdown hidden" id="profile-dropdown">
+            <div class="profile-dropdown-header" id="profile-name">User</div>
+            <button class="profile-dropdown-item" onclick="openProfileModal()">👤 Profile Settings</button>
+            <button class="profile-dropdown-item" onclick="logout()">🚪 Sign Out</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- DASHBOARD -->
+    <section class="page active" id="page-dashboard">
+      <div class="stats-row">
+        <div class="stat-card" style="--accent-clr:#4fc3f7">
+          <div class="stat-icon">💊</div>
+          <div class="stat-info">
+            <div class="stat-val" id="stat-medicines">0</div>
+            <div class="stat-label">Medicines</div>
+          </div>
+        </div>
+        <div class="stat-card requires-admin" style="--accent-clr:#81c784">
+          <div class="stat-icon">👥</div>
+          <div class="stat-info">
+            <div class="stat-val" id="stat-customers">0</div>
+            <div class="stat-label">Customers</div>
+          </div>
+        </div>
+        <div class="stat-card" style="--accent-clr:#ffb74d">
+          <div class="stat-icon">📋</div>
+          <div class="stat-info">
+            <div class="stat-val" id="stat-transactions">0</div>
+            <div class="stat-label">Orders</div>
+          </div>
+        </div>
+        <div class="stat-card requires-admin" style="--accent-clr:#f06292">
+          <div class="stat-icon">💰</div>
+          <div class="stat-info">
+            <div class="stat-val" id="stat-revenue">₱0</div>
+            <div class="stat-label">Total Revenue</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="welcome-banner card">
+        <div class="card-header">Welcome</div>
+        <div class="welcome-content">
+          <div class="welcome-title" id="welcome-user">Hello, Guest</div>
+          <p class="welcome-copy" id="welcome-message">Sign in or register to access your personalized pharmacy dashboard.</p>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="card requires-admin">
+          <div class="card-header">Recent Orders</div>
+          <table class="data-table" id="dash-recent-table">
+            <thead><tr><th>Order ID</th><th>Customer</th><th>Medicine</th><th>Qty</th><th>Total</th><th>Date</th></tr></thead>
+            <tbody id="dash-recent-body"></tbody>
+          </table>
+        </div>
+        <div class="card requires-admin">
+          <div class="card-header">Low Stock Alert</div>
+          <table class="data-table">
+            <thead><tr><th>Medicine</th><th>Stock</th><th>Status</th></tr></thead>
+            <tbody id="dash-stock-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="orders-status">
+        <div class="card">
+          <div class="card-header">Order Processing Workflow</div>
+          <div class="order-status-grid">
+            <div class="order-status-column">
+              <div class="status-title">📋 Processing</div>
+              <div class="status-list" id="orders-processing"></div>
+            </div>
+            <div class="order-status-column">
+              <div class="status-title">🚚 In Delivery</div>
+              <div class="status-list" id="orders-delivery"></div>
+            </div>
+            <div class="order-status-column">
+              <div class="status-title">✅ Received</div>
+              <div class="status-list" id="orders-received"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MEDICINES -->
+    <section class="page" id="page-medicines">
+      <div class="page-actions">
+        <button class="btn btn-primary requires-admin" onclick="openModal('modal-add-medicine')">+ Add Medicine</button>
+        <input class="search-input" type="text" placeholder="Search medicines..." oninput="filterMedicines(this.value)"/>
+      </div>
+      <div class="card">
+        <table class="data-table" id="medicines-table">
+          <thead>
+            <tr><th>ID</th><th>Name</th><th>Category</th><th>Supplier</th><th>Price</th><th>Stock</th><th>Expiry</th><th>Action</th></tr>
+          </thead>
+          <tbody id="medicines-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SUPPLIERS -->
+    <section class="page" id="page-suppliers">
+      <div class="page-actions">
+        <button class="btn btn-primary requires-admin" onclick="openModal('modal-add-supplier')">+ Add Supplier</button>
+      </div>
+      <div class="card">
+        <table class="data-table">
+          <thead><tr><th>ID</th><th>Name</th><th>Contact</th><th>Address</th><th>Medicines Supplied</th></tr></thead>
+          <tbody id="suppliers-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SELL -->
+    <section class="page requires-auth" id="page-sell">
+      <div class="sell-grid">
+        <div class="card sell-form-card">
+          <div class="card-header">Buy Medicines Online</div>
+          <div class="form-group"><p style="margin:0;color:var(--text-muted);font-size:0.9rem">Use this form to place an online order. Pick a medicine from the list on the right.</p></div>
+          <div class="form-group">
+            <label>Buyer</label>
+            <div id="buyer-select-container"></div>
+          </div>
+          <div class="form-group">
+            <label>Contact</label>
+            <input type="text" id="order-contact" readonly placeholder="Your registered contact" />
+          </div>
+          <div class="form-group">
+            <label>Selected Medicine</label>
+            <div id="selected-medicine-summary" class="selected-medicine-summary">Select a medicine card from the list on the right.</div>
+          </div>
+          <div class="form-group">
+            <label>Quantity</label>
+            <input type="number" id="sell-qty" min="1" value="1" oninput="updateSellPrice()"/>
+          </div>
+          <div class="form-group">
+            <label>Payment Method</label>
+            <div class="payment-options">
+              <label><input type="radio" name="payment-method" value="Cash on Delivery" checked /> Cash on Delivery</label>
+              <label><input type="radio" name="payment-method" value="Online Payment" /> Online Payment</label>
+            </div>
+          </div>
+          <div class="sell-price-display">
+            <span>Unit Price:</span> <strong id="sell-unit-price">₱0.00</strong><br/>
+            <span>Total:</span> <strong id="sell-total-price">₱0.00</strong>
+          </div>
+          <button class="btn btn-primary btn-full requires-auth" onclick="processSale()">✔ Place Order</button>
+        </div>
+        <div class="card">
+          <div class="card-header">Medicine List</div>
+          <div id="sell-medicine-list" class="medicine-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRANSACTIONS HISTORY -->
+    <section class="page" id="page-transactions">
+      <div class="page-actions">
+        <input class="search-input" type="text" placeholder="Search orders..." oninput="filterTransactions(this.value)"/>
+        <select class="search-input" onchange="filterByStatus(this.value)" style="width:160px">
+          <option value="">All Status</option>
+          <option value="Completed">Completed</option>
+          <option value="Pending">Pending</option>
+          <option value="Refunded">Refunded</option>
+        </select>
+        <button class="btn" onclick="exportTransactionsCSV()">Export CSV</button>
+      </div>
+      <div class="card">
+        <div class="card-header">Complete Order History
+          <span class="badge-count" id="txn-count">0 records</span>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Medicine</th>
+              <th>Category</th>
+              <th>Supplier</th>
+              <th>Qty</th>
+              <th>Unit Price</th>
+              <th>Total</th>
+              <th>Payment Status</th>
+              <th>Order Status</th>
+              <th>Order Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="transactions-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SQL JOINS -->
+    <section class="page" id="page-sql">
+      <div class="card">
+        <div class="card-header">SQL JOIN Queries — Live on Pharmacy Data</div>
+        <div class="sql-tabs">
+          <button class="sql-tab active" onclick="runSqlJoin(this,'inner')">INNER JOIN</button>
+          <button class="sql-tab" onclick="runSqlJoin(this,'left')">LEFT JOIN</button>
+          <button class="sql-tab" onclick="runSqlJoin(this,'right')">RIGHT JOIN</button>
+          <button class="sql-tab" onclick="runSqlJoin(this,'full')">FULL OUTER JOIN</button>
+          <button class="sql-tab" onclick="runSqlJoin(this,'cross')">CROSS JOIN</button>
+          <button class="sql-tab" onclick="runSqlJoin(this,'self')">SELF JOIN</button>
+        </div>
+        <div class="sql-description" id="sql-desc"></div>
+        <div class="sql-code-box"><pre id="sql-code"></pre></div>
+        <div class="sql-result-info" id="sql-result-info"></div>
+        <div class="table-scroll">
+          <table class="data-table" id="sql-result-table">
+            <thead id="sql-result-head"></thead>
+            <tbody id="sql-result-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </div><!-- /main -->
+
+  <!-- MODAL: Add Medicine -->
+  <div class="modal-overlay" id="modal-add-medicine">
+    <div class="modal">
+      <div class="modal-header">Add New Medicine <button class="modal-close" onclick="closeModal('modal-add-medicine')">✕</button></div>
+      <div class="form-group"><label>Medicine Name</label><input type="text" id="med-name" placeholder="e.g. Biogesic"/></div>
+      <div class="form-group"><label>Category</label>
+        <select id="med-category">
+          <option>Analgesic</option><option>Antibiotic</option><option>Antacid</option>
+          <option>Antihistamine</option><option>Antiviral</option><option>Vitamin</option><option>Other</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Supplier</label><select id="med-supplier"></select></div>
+      <div class="form-row">
+        <div class="form-group"><label>Price (₱)</label><input type="number" id="med-price" min="0" step="0.01" placeholder="0.00"/></div>
+        <div class="form-group"><label>Stock</label><input type="number" id="med-stock" min="0" placeholder="0"/></div>
+      </div>
+      <div class="form-group"><label>Expiry Date</label><input type="date" id="med-expiry"/></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal('modal-add-medicine')">Cancel</button>
+        <button class="btn btn-primary" onclick="addMedicine()">Add Medicine</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Add Customer -->
+  <div class="modal-overlay" id="modal-add-customer">
+    <div class="modal">
+      <div class="modal-header">Add New Customer <button class="modal-close" onclick="closeModal('modal-add-customer')">✕</button></div>
+      <div class="form-group"><label>Full Name</label><input type="text" id="cust-name" placeholder="Juan dela Cruz"/></div>
+      <div class="form-group"><label>Contact Number</label><input type="text" id="cust-contact" placeholder="09xxxxxxxxx"/></div>
+      <div class="form-group"><label>Address</label><input type="text" id="cust-address" placeholder="Cebu City"/></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal('modal-add-customer')">Cancel</button>
+        <button class="btn btn-primary" onclick="addCustomer()">Add Customer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Add Supplier -->
+  <div class="modal-overlay" id="modal-add-supplier">
+    <div class="modal">
+      <div class="modal-header">Add New Supplier <button class="modal-close" onclick="closeModal('modal-add-supplier')">✕</button></div>
+      <div class="form-group"><label>Supplier Name</label><input type="text" id="sup-name" placeholder="e.g. Unilab Inc."/></div>
+      <div class="form-group"><label>Contact</label><input type="text" id="sup-contact" placeholder="02-xxxxxxx"/></div>
+      <div class="form-group"><label>Address</label><input type="text" id="sup-address" placeholder="Manila"/></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal('modal-add-supplier')">Cancel</button>
+        <button class="btn btn-primary" onclick="addSupplier()">Add Supplier</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: User Profile Settings -->
+  <div class="modal-overlay" id="modal-profile">
+    <div class="modal" style="width:480px">
+      <div class="modal-header">Profile Settings <button class="modal-close" onclick="closeModal('modal-profile')">✕</button></div>
+      <div class="form-group">
+        <label>Profile Picture</label>
+        <div class="profile-picture-display" id="profile-pic-display">👤</div>
+        <input type="file" id="profile-pic-file" accept="image/*" style="margin-bottom:8px"/>
+        <p style="font-size:0.8rem;color:var(--text-muted)">Or use an emoji/character:</p>
+        <input type="text" id="profile-pic" placeholder="e.g. 👨, K, 🧑"/>
+        <p style="font-size:0.8rem;color:var(--text-muted);margin-top:4px">Single emoji/character (file takes priority)</p>
+      </div>
+      <div class="form-group">
+        <label>Display Name</label>
+        <input type="text" id="profile-name-edit" placeholder="Your name"/>
+      </div>
+      <div class="form-group">
+        <label>Contact</label>
+        <input type="text" id="profile-contact" placeholder="Your contact number"/>
+      </div>
+      <div class="form-group">
+        <label>Address</label>
+        <input type="text" id="profile-address" placeholder="Your address"/>
+      </div>
+      <div class="form-group">
+        <label>Role</label>
+        <input type="text" id="profile-role" readonly placeholder="Your role"/>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal('modal-profile')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveProfile()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <div class="modal-overlay" id="modal-receipt">
+    <div class="modal">
+      <div class="modal-header">Purchase Receipt <button class="modal-close" onclick="closeModal('modal-receipt')">✕</button></div>
+      <div class="receipt-content" id="receipt-content"></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal('modal-receipt')">Close</button>
+        <button class="btn btn-primary" onclick="printReceipt()">Print Receipt</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="db.js?v=2"></script>
+  <script src="app.js?v=2"></script>
+</body>
+</html>
