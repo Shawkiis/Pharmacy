@@ -70,11 +70,19 @@
       <button class="nav-item" onclick="showPage('suppliers')" data-admin-only>
         <span class="nav-icon">🏭</span> Suppliers
       </button>
+<<<<<<< HEAD
       <button class="nav-item requires-auth" onclick="showPage('sell')">
         <span class="nav-icon">🛒</span> Shop
       </button>
       <button class="nav-item" onclick="showPage('transactions')">
         <span class="nav-icon">📋</span> Orders
+=======
+      <button class="nav-item requires-user" onclick="showPage('sell')">
+        <span class="nav-icon">🛒</span> Shop
+      </button>
+      <button class="nav-item" onclick="showPage('transactions')">
+        <span class="nav-icon">📋</span> Transactions
+>>>>>>> dc703e61d1c000ce5dc5e3cdf295969bee12f36a
       </button>
       <button class="nav-item" onclick="showPage('sql')" data-admin-only>
         <span class="nav-icon">⬡</span> SQL Joins
@@ -113,7 +121,11 @@
             <div class="stat-label">Medicines</div>
           </div>
         </div>
+<<<<<<< HEAD
         <div class="stat-card requires-admin" style="--accent-clr:#81c784">
+=======
+        <div class="stat-card" style="--accent-clr:#81c784">
+>>>>>>> dc703e61d1c000ce5dc5e3cdf295969bee12f36a
           <div class="stat-icon">👥</div>
           <div class="stat-info">
             <div class="stat-val" id="stat-customers">0</div>
@@ -124,7 +136,11 @@
           <div class="stat-icon">📋</div>
           <div class="stat-info">
             <div class="stat-val" id="stat-transactions">0</div>
+<<<<<<< HEAD
             <div class="stat-label">Orders</div>
+=======
+            <div class="stat-label">Transactions</div>
+>>>>>>> dc703e61d1c000ce5dc5e3cdf295969bee12f36a
           </div>
         </div>
         <div class="stat-card requires-admin" style="--accent-clr:#f06292">
@@ -145,6 +161,7 @@
       </div>
 
       <div class="dash-grid">
+<<<<<<< HEAD
         <div class="card requires-admin">
           <div class="card-header">Recent Orders</div>
           <table class="data-table" id="dash-recent-table">
@@ -153,6 +170,16 @@
           </table>
         </div>
         <div class="card requires-admin">
+=======
+        <div class="card">
+          <div class="card-header">Recent Transactions</div>
+          <table class="data-table" id="dash-recent-table">
+            <thead><tr><th>Txn ID</th><th>Customer</th><th>Medicine</th><th>Qty</th><th>Total</th><th>Date</th></tr></thead>
+            <tbody id="dash-recent-body"></tbody>
+          </table>
+        </div>
+        <div class="card">
+>>>>>>> dc703e61d1c000ce5dc5e3cdf295969bee12f36a
           <div class="card-header">Low Stock Alert</div>
           <table class="data-table">
             <thead><tr><th>Medicine</th><th>Stock</th><th>Status</th></tr></thead>
@@ -212,14 +239,22 @@
     </section>
 
     <!-- SELL -->
+<<<<<<< HEAD
     <section class="page requires-auth" id="page-sell">
+=======
+    <section class="page requires-user" id="page-sell">
+>>>>>>> dc703e61d1c000ce5dc5e3cdf295969bee12f36a
       <div class="sell-grid">
         <div class="card sell-form-card">
           <div class="card-header">Buy Medicines Online</div>
           <div class="form-group"><p style="margin:0;color:var(--text-muted);font-size:0.9rem">Use this form to place an online order. Pick a medicine from the list on the right.</p></div>
           <div class="form-group">
             <label>Buyer</label>
+<<<<<<< HEAD
             <div id="buyer-select-container"></div>
+=======
+            <input type="text" id="order-buyer" readonly placeholder="Sign in to order" />
+>>>>>>> dc703e61d1c000ce5dc5e3cdf295969bee12f36a
           </div>
           <div class="form-group">
             <label>Contact</label>
@@ -256,7 +291,11 @@
     <!-- TRANSACTIONS HISTORY -->
     <section class="page" id="page-transactions">
       <div class="page-actions">
+<<<<<<< HEAD
         <input class="search-input" type="text" placeholder="Search orders..." oninput="filterTransactions(this.value)"/>
+=======
+        <input class="search-input" type="text" placeholder="Search transactions..." oninput="filterTransactions(this.value)"/>
+>>>>>>> dc703e61d1c000ce5dc5e3cdf295969bee12f36a
         <select class="search-input" onchange="filterByStatus(this.value)" style="width:160px">
           <option value="">All Status</option>
           <option value="Completed">Completed</option>
@@ -266,13 +305,21 @@
         <button class="btn" onclick="exportTransactionsCSV()">Export CSV</button>
       </div>
       <div class="card">
+<<<<<<< HEAD
         <div class="card-header">Complete Order History
+=======
+        <div class="card-header">Complete Transaction History
+>>>>>>> dc703e61d1c000ce5dc5e3cdf295969bee12f36a
           <span class="badge-count" id="txn-count">0 records</span>
         </div>
         <table class="data-table">
           <thead>
             <tr>
+<<<<<<< HEAD
               <th>Order ID</th>
+=======
+              <th>Txn ID</th>
+>>>>>>> dc703e61d1c000ce5dc5e3cdf295969bee12f36a
               <th>Customer</th>
               <th>Medicine</th>
               <th>Category</th>
@@ -280,9 +327,15 @@
               <th>Qty</th>
               <th>Unit Price</th>
               <th>Total</th>
+<<<<<<< HEAD
               <th>Payment Status</th>
               <th>Order Status</th>
               <th>Order Date</th>
+=======
+              <th>Pay Status</th>
+              <th>Order Status</th>
+              <th>Date & Time</th>
+>>>>>>> dc703e61d1c000ce5dc5e3cdf295969bee12f36a
               <th>Action</th>
             </tr>
           </thead>

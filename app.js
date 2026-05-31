@@ -8,7 +8,11 @@ const pageTitles = {
   medicines: 'Medicines',
   suppliers: 'Suppliers',
   sell: 'New Sale',
+<<<<<<< HEAD
   transactions: 'Order History',
+=======
+  transactions: 'Transaction History',
+>>>>>>> dc703e61d1c000ce5dc5e3cdf295969bee12f36a
   sql: 'SQL JOIN Queries',
 };
 
@@ -326,6 +330,7 @@ function saveProfile() {
 
 // ── DASHBOARD ────────────────────────────────────────────────
 function renderDashboard() {
+<<<<<<< HEAD
   const myTxns = window.currentRole === 'user'
     ? DB.transactions.filter(t => t.customer_id == window.currentCustomerId)
     : DB.transactions;
@@ -333,6 +338,11 @@ function renderDashboard() {
   document.getElementById('stat-medicines').textContent = DB.medicines.length;
   document.getElementById('stat-customers').textContent = DB.customers.length;
   document.getElementById('stat-transactions').textContent = myTxns.length;
+=======
+  document.getElementById('stat-medicines').textContent = DB.medicines.length;
+  document.getElementById('stat-customers').textContent = DB.customers.length;
+  document.getElementById('stat-transactions').textContent = DB.transactions.length;
+>>>>>>> dc703e61d1c000ce5dc5e3cdf295969bee12f36a
   document.getElementById('stat-revenue').textContent = peso(DB.totalRevenue());
   document.getElementById('welcome-user').textContent = `Hello, ${window.currentUser || 'Guest'}`;
   document.getElementById('welcome-message').textContent = window.currentRole === 'admin'
@@ -340,7 +350,11 @@ function renderDashboard() {
     : 'Browse available products and process sales with an easy, secure workflow.';
 
   // Recent 5 transactions (INNER JOIN: txn + customer + medicine)
+<<<<<<< HEAD
   const recent = [...myTxns].reverse().slice(0, 5);
+=======
+  const recent = [...DB.transactions].reverse().slice(0, 5);
+>>>>>>> dc703e61d1c000ce5dc5e3cdf295969bee12f36a
   document.getElementById('dash-recent-body').innerHTML = recent.map(t => {
     const c = DB.getCustomer(t.customer_id);
     const m = DB.getMedicine(t.medicine_id);
@@ -355,9 +369,15 @@ function renderDashboard() {
   }).join('');
 
   // Order Processing Workflow
+<<<<<<< HEAD
   const processing = myTxns.filter(t => t.order_status === 'Processing');
   const delivery = myTxns.filter(t => t.order_status === 'In Delivery');
   const received = myTxns.filter(t => t.order_status === 'Received');
+=======
+  const processing = DB.transactions.filter(t => t.order_status === 'Processing');
+  const delivery = DB.transactions.filter(t => t.order_status === 'In Delivery');
+  const received = DB.transactions.filter(t => t.order_status === 'Received');
+>>>>>>> dc703e61d1c000ce5dc5e3cdf295969bee12f36a
   
   document.getElementById('orders-processing').innerHTML = processing.length
     ? processing.map(t => {
@@ -429,10 +449,13 @@ function renderMedicines(filter = '') {
   );
   document.getElementById('medicines-body').innerHTML = list.map(m => {
     const sup = DB.getSupplier(m.supplier_id);
+<<<<<<< HEAD
     const actionButtons = window.currentRole === 'admin'
       ? `<button class="btn btn-primary" style="padding: 5px 10px; font-size: 0.72rem; margin-right: 4px;" onclick="restockMedicine(${m.medicine_id}, '${m.name}')">Restock</button>
          <button class="btn btn-danger" style="padding: 5px 10px; font-size: 0.72rem;" onclick="deleteMedicine(${m.medicine_id})">Delete</button>`
       : '';
+=======
+>>>>>>> dc703e61d1c000ce5dc5e3cdf295969bee12f36a
     return `<tr>
       <td><b>${m.medicine_id}</b></td>
       <td>${m.name}</td>
@@ -441,11 +464,16 @@ function renderMedicines(filter = '') {
       <td>${peso(m.price)}</td>
       <td class="${m.stock <= 10 ? 'stock-low' : 'stock-ok'}">${m.stock}</td>
       <td>${m.expiry}</td>
+<<<<<<< HEAD
       <td>${actionButtons}</td>
+=======
+      <td>${window.isAuth ? `<button class="btn btn-primary" onclick="requestMoreMedicine(${m.medicine_id}, '${m.name}')">Request More</button>` : ''}</td>
+>>>>>>> dc703e61d1c000ce5dc5e3cdf295969bee12f36a
     </tr>`;
   }).join('') || `<tr><td colspan="8" style="text-align:center;padding:20px;color:var(--text-muted)">No medicines found.</td></tr>`;
 }
 
+<<<<<<< HEAD
 async function restockMedicine(medicineId, medicineName) {
   if (window.currentRole !== 'admin') return;
   const qtyStr = prompt(`Enter restock quantity for ${medicineName}:`, "50");
@@ -467,6 +495,30 @@ async function restockMedicine(medicineId, medicineName) {
     console.error(e);
     showToast('❌ Error restocking medicine.');
   }
+=======
+function requestMoreMedicine(medicineId, medicineName) {
+  if (!window.isAuth) { openLogin(); return; }
+  const medicine = DB.getMedicine(medicineId);
+  if (!medicine) return;
+  
+  // Create a request object in transactions
+  const currentQty = 5; // Default request quantity
+  const txn = {
+    txn_id: Date.now(),
+    customer_id: window.currentUser,
+    medicine_id: medicineId,
+    qty: currentQty,
+    unit_price: medicine.price,
+    total: medicine.price * currentQty,
+    status: 'Pending',
+    order_status: 'Requested',
+    date: new Date().toLocaleDateString()
+  };
+  DB.transactions.push(txn);
+  showToast(`✅ Requested ${currentQty} units of ${medicineName}`);
+  renderDashboard();
+  renderTransactions();
+>>>>>>> dc703e61d1c000ce5dc5e3cdf295969bee12f36a
 }
 
 function filterMedicines(v) { renderMedicines(v); }
@@ -560,6 +612,7 @@ function addSupplier() {
 }
 
 // ── SELL PAGE ────────────────────────────────────────────────
+<<<<<<< HEAD
 // ── SELL PAGE ────────────────────────────────────────────────
 window.selectedCustomerId = null;
 
@@ -587,6 +640,15 @@ function renderSellPage() {
     window.selectedCustomerId = window.currentCustomerId;
     contact.value = customer ? customer.contact : '';
   }
+=======
+function renderSellPage() {
+  window.selectedMedicineId = null;
+  const buyer = document.getElementById('order-buyer');
+  const contact = document.getElementById('order-contact');
+  buyer.value = window.currentUser ? window.currentUser : 'Not signed in';
+  const customer = DB.customers.find(c => c.customer_id == window.currentCustomerId);
+  contact.value = customer ? customer.contact : '';
+>>>>>>> dc703e61d1c000ce5dc5e3cdf295969bee12f36a
 
   const summary = document.getElementById('selected-medicine-summary');
   summary.textContent = 'Select a medicine card from the list on the right.';
@@ -644,16 +706,28 @@ function updateSellPrice() {
 
 function processSale() {
   (async () => {
+<<<<<<< HEAD
     const custId = window.selectedCustomerId;
+=======
+    const custId = window.currentCustomerId;
+>>>>>>> dc703e61d1c000ce5dc5e3cdf295969bee12f36a
     const medId  = window.selectedMedicineId;
     const qty    = parseInt(document.getElementById('sell-qty').value);
     const paymentMethod = getSelectedPaymentMethod();
 
+<<<<<<< HEAD
     if (!custId) { showToast('❌ You must select a customer to order.'); return; }
     if (!medId)  { showToast('❌ Please select a medicine from the gallery.'); return; }
     if (!qty || qty < 1) { showToast('❌ Quantity must be at least 1.'); return; }
 
     const res = await apiFetch('process_sale', { customer_id: custId, medicine_id: medId, qty, payment_method: paymentMethod });
+=======
+    if (!custId) { showToast('❌ You must be signed in as a customer to order.'); return; }
+    if (!medId)  { showToast('❌ Please select a medicine from the gallery.'); return; }
+    if (!qty || qty < 1) { showToast('❌ Quantity must be at least 1.'); return; }
+
+    const res = await apiFetch('process_sale', { medicine_id: medId, qty, payment_method: paymentMethod });
+>>>>>>> dc703e61d1c000ce5dc5e3cdf295969bee12f36a
     if (res.ok) {
       showToast(`✅ Order placed! Total: ${peso(res.total)}`);
       await refreshData();
@@ -668,6 +742,7 @@ function processSale() {
 
 let currentReceiptHtml = '';
 function showReceiptModal(invoice, paymentMethod = '') {
+<<<<<<< HEAD
   const html = `<div style="font-size:0.93rem;color:#1a202c;font-family:sans-serif;">
     <p><strong>Invoice #${invoice.txn_id}</strong> • ${invoice.date}</p>
     <hr style="border:0;border-top:1px solid #e2e8f0;margin:12px 0;"/>
@@ -683,6 +758,22 @@ function showReceiptModal(invoice, paymentMethod = '') {
       <tr><th style="text-align:left;padding:8px;border-bottom:1px solid #e2e8f0;color:#718096;font-size:0.85rem">Order Status</th><td style="padding:8px;border-bottom:1px solid #e2e8f0"><span>${invoice.order_status || 'Processing'}</span></td></tr>
     </table>
     <p style="margin-top:16px;color:#718096;font-size:0.85rem">Thank you for shopping with MedCore Pharmacy.</p>
+=======
+  const html = `<div style="font-size:0.93rem;color:var(--text);">
+    <p><strong>Invoice #${invoice.txn_id}</strong> • ${invoice.date}</p>
+    <hr/>
+    <p><strong>Customer</strong><br/>${invoice.customer_name}<br/>${invoice.customer_contact}<br/>${invoice.customer_address}</p>
+    <p><strong>Payment Method</strong><br/>${paymentMethod}</p>
+    <p><strong>Medicine</strong><br/>${invoice.medicine_name} (${invoice.medicine_category})</p>
+    <p><strong>Supplier</strong><br/>${invoice.supplier_name}</p>
+    <table style="width:100%;border-collapse:collapse;margin-top:12px">
+      <tr><th style="text-align:left;padding:8px;border-bottom:1px solid #ddd">Qty</th><td style="padding:8px;border-bottom:1px solid #ddd">${invoice.qty}</td></tr>
+      <tr><th style="text-align:left;padding:8px;border-bottom:1px solid #ddd">Unit Price</th><td style="padding:8px;border-bottom:1px solid #ddd">${peso(invoice.medicine_price)}</td></tr>
+      <tr><th style="text-align:left;padding:8px;border-bottom:1px solid #ddd">Total</th><td style="padding:8px;border-bottom:1px solid #ddd">${peso(invoice.total)}</td></tr>
+      <tr><th style="text-align:left;padding:8px;border-bottom:1px solid #ddd">Status</th><td style="padding:8px;border-bottom:1px solid #ddd">${invoice.status}</td></tr>
+    </table>
+    <p style="margin-top:16px;color:var(--text-muted)">Thank you for shopping with MedCore Pharmacy.</p>
+>>>>>>> dc703e61d1c000ce5dc5e3cdf295969bee12f36a
   </div>`;
   document.getElementById('receipt-content').innerHTML = html;
   currentReceiptHtml = html;
@@ -691,6 +782,7 @@ function showReceiptModal(invoice, paymentMethod = '') {
 
 function printReceipt() {
   if (!currentReceiptHtml) return;
+<<<<<<< HEAD
   const w = window.open('', '_blank');
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Receipt</title><style>body{font-family:sans-serif;padding:24px;color:#1a202c} table{width:100%;border-collapse:collapse;margin-top:14px} th,td{padding:10px;border:1px solid #e2e8f0;text-align:left} h2{margin-bottom:0.5rem;color:#1a56db}</style></head><body><h2>MedCore Pharmacy Receipt</h2>${currentReceiptHtml}</body></html>`);
   w.document.close();
@@ -713,6 +805,12 @@ async function printInvoice(txnId) {
     console.error(e);
     showToast('❌ Error fetching invoice details.');
   }
+=======
+  const html = `<!doctype html><html><head><meta charset="utf-8"><title>Receipt</title><style>body{font-family:Arial,sans-serif;padding:24px;color:#111} table{width:100%;border-collapse:collapse;margin-top:14px} th,td{padding:10px;border:1px solid #ddd;text-align:left} h2{margin-bottom:0.5rem}</style></head><body><h2>MedCore Pharmacy Receipt</h2>${currentReceiptHtml}<script>window.print();</script></body></html>`;
+  const w = window.open('', '_blank');
+  w.document.write(html);
+  w.document.close();
+>>>>>>> dc703e61d1c000ce5dc5e3cdf295969bee12f36a
 }
 
 function renderTodaysSales() {
@@ -746,6 +844,7 @@ function getOrderStatusColor(status) {
   return colors[status] || '#9ca3af';
 }
 
+<<<<<<< HEAD
 async function updateOrderStatus(txnId, newStatus) {
   try {
     const res = await apiFetch('update_order_status', { txn_id: txnId, order_status: newStatus });
@@ -763,6 +862,15 @@ async function updateOrderStatus(txnId, newStatus) {
   } catch (e) {
     console.error(e);
     showToast('❌ Error updating status on server.');
+=======
+function updateOrderStatus(txnId, newStatus) {
+  const txn = DB.transactions.find(t => t.txn_id === txnId);
+  if (txn) {
+    txn.order_status = newStatus;
+    renderTransactions();
+    renderDashboard();
+    showToast(`✅ Order #${txnId} updated to ${newStatus}`);
+>>>>>>> dc703e61d1c000ce5dc5e3cdf295969bee12f36a
   }
 }
 
@@ -776,12 +884,16 @@ function showOrderDetail(txnId) {
 
 function renderTransactions() {
   // JOIN: transactions ⟕ customers ⟕ medicines ⟕ suppliers
+<<<<<<< HEAD
   let list = DB.transactions;
   if (window.currentRole === 'user') {
     list = DB.transactions.filter(t => t.customer_id == window.currentCustomerId);
   }
   
   const rows = list.map(t => {
+=======
+  const rows = DB.transactions.map(t => {
+>>>>>>> dc703e61d1c000ce5dc5e3cdf295969bee12f36a
     const c   = DB.getCustomer(t.customer_id);
     const m   = DB.getMedicine(t.medicine_id);
     const sup = m ? DB.getSupplier(m.supplier_id) : null;

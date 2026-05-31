@@ -58,9 +58,15 @@ const DB = {
   _supCounter: 6,
 
   // ── Helpers ──────────────────────────────────────────
+<<<<<<< HEAD
   getSupplier(id) { return this.suppliers.find(s => s.supplier_id == id) || null; },
   getMedicine(id)  { return this.medicines.find(m => m.medicine_id == id) || null; },
   getCustomer(id)  { return this.customers.find(c => c.customer_id == id) || null; },
+=======
+  getSupplier(id) { return this.suppliers.find(s => s.supplier_id === id) || null; },
+  getMedicine(id)  { return this.medicines.find(m => m.medicine_id === id) || null; },
+  getCustomer(id)  { return this.customers.find(c => c.customer_id === id) || null; },
+>>>>>>> dc703e61d1c000ce5dc5e3cdf295969bee12f36a
 
   totalRevenue() {
     return this.transactions

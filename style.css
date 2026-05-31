@@ -367,9 +367,14 @@ body { font-family: var(--sans); background: var(--bg); color: var(--text); disp
 }
 .medicine-list {
   display: grid;
+<<<<<<< HEAD
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 16px;
   padding: 20px;
+=======
+  grid-template-columns: 1fr;
+  gap: 16px;
+>>>>>>> dc703e61d1c000ce5dc5e3cdf295969bee12f36a
 }
 .selected-medicine-summary {
   min-height: 84px;
@@ -384,6 +389,7 @@ body { font-family: var(--sans); background: var(--bg); color: var(--text); disp
 .medicine-card {
   display: flex;
   flex-direction: column;
+<<<<<<< HEAD
   background: var(--surface);
   border: 1.5px solid var(--border);
   border-radius: 14px;
@@ -415,6 +421,33 @@ body { font-family: var(--sans); background: var(--bg); color: var(--text); disp
   overflow: hidden;
   margin-bottom: 8px;
   border: 1px solid rgba(0,0,0,0.03);
+=======
+  gap: 10px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px;
+  text-align: left;
+  transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+  cursor: pointer;
+}
+.medicine-card:hover,
+.medicine-card.selected {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+  box-shadow: 0 12px 30px rgba(79, 157, 255, 0.14);
+}
+.medicine-card-image {
+  width: 100%;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(79, 143, 255, 0.06);
+  border-radius: 12px;
+  overflow: hidden;
+  flex-shrink: 0;
+>>>>>>> dc703e61d1c000ce5dc5e3cdf295969bee12f36a
 }
 .medicine-card-image img {
   width: 100%;
@@ -423,6 +456,7 @@ body { font-family: var(--sans); background: var(--bg); color: var(--text); disp
   display: block;
 }
 .medicine-icon {
+<<<<<<< HEAD
   font-size: 2.5rem;
 }
 .medicine-name {
@@ -443,6 +477,19 @@ body { font-family: var(--sans); background: var(--bg); color: var(--text); disp
   font-size: 0.95rem;
   margin-top: auto;
 }
+=======
+  font-size: 3rem;
+}
+.medicine-card img {
+  width: 100%;
+  height: 130px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.medicine-name { font-weight: 700; font-size: 0.95rem; }
+.medicine-meta { font-size: 0.78rem; color: var(--text-muted); }
+.medicine-price { font-weight: 700; color: var(--primary); }
+>>>>>>> dc703e61d1c000ce5dc5e3cdf295969bee12f36a
 .sell-price-display {
   background: var(--primary-light);
   border-radius: 8px;
@@ -495,7 +542,11 @@ body { font-family: var(--sans); background: var(--bg); color: var(--text); disp
 }
 
 /* ── Dash grid ── */
+<<<<<<< HEAD
 .dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+=======
+.dash-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+>>>>>>> dc703e61d1c000ce5dc5e3cdf295969bee12f36a
 
 /* ── Order Status ── */
 .orders-status { margin-top: 20px; }

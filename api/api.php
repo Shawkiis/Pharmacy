@@ -73,6 +73,7 @@ switch ($action) {
     case 'get_all':
         $sup = $db->query('SELECT * FROM suppliers')->fetchAll(PDO::FETCH_ASSOC);
         $med = $db->query('SELECT * FROM medicines')->fetchAll(PDO::FETCH_ASSOC);
+<<<<<<< HEAD
         if (isset($_SESSION['role']) && $_SESSION['role'] === 'admin') {
             $cus = $db->query('SELECT * FROM customers')->fetchAll(PDO::FETCH_ASSOC);
             $txn = $db->query('SELECT * FROM transactions')->fetchAll(PDO::FETCH_ASSOC);
@@ -88,6 +89,10 @@ switch ($action) {
             $cus = [];
             $txn = [];
         }
+=======
+        $cus = $db->query('SELECT * FROM customers')->fetchAll(PDO::FETCH_ASSOC);
+        $txn = $db->query('SELECT * FROM transactions')->fetchAll(PDO::FETCH_ASSOC);
+>>>>>>> dc703e61d1c000ce5dc5e3cdf295969bee12f36a
         jsonResponse(['suppliers' => $sup, 'medicines' => $med, 'customers' => $cus, 'transactions' => $txn]);
         break;
 
@@ -191,6 +196,7 @@ switch ($action) {
         $s = $body;
         // validate
         $medId = $s['medicine_id'];
+<<<<<<< HEAD
         $custId = $_SESSION['customer_id'] ?? null;
         if ($_SESSION['role'] === 'admin' && isset($s['customer_id'])) {
             $custId = intval($s['customer_id']);
@@ -198,6 +204,10 @@ switch ($action) {
         $qty = intval($s['qty']);
         $paymentMethod = $s['payment_method'] ?? 'Cash on Delivery';
         $orderStatus = 'Processing';
+=======
+        $custId = isset($s['customer_id']) ? $s['customer_id'] : ($_SESSION['customer_id'] ?? null);
+        $qty = intval($s['qty']);
+>>>>>>> dc703e61d1c000ce5dc5e3cdf295969bee12f36a
         $med = $db->query('SELECT * FROM medicines WHERE medicine_id = ' . intval($medId))->fetch(PDO::FETCH_ASSOC);
         if (!$med)
             jsonResponse(['ok' => false, 'error' => 'Medicine not found']);
@@ -206,13 +216,19 @@ switch ($action) {
         $unit = $med['price'];
         $total = $unit * $qty;
         $date = date('Y-m-d H:i');
+<<<<<<< HEAD
         $db->prepare('INSERT INTO transactions (customer_id,medicine_id,qty,unit_price,total,status,date,payment_method,order_status) VALUES (?,?,?,?,?,?,?,?,?)')
             ->execute([$custId, $medId, $qty, $unit, $total, 'Completed', $date, $paymentMethod, $orderStatus]);
+=======
+        $db->prepare('INSERT INTO transactions (customer_id,medicine_id,qty,unit_price,total,status,date) VALUES (?,?,?,?,?,?,?)')
+            ->execute([$custId, $medId, $qty, $unit, $total, 'Completed', $date]);
+>>>>>>> dc703e61d1c000ce5dc5e3cdf295969bee12f36a
         $txnId = $db->lastInsertId();
         $db->prepare('UPDATE medicines SET stock = stock - ? WHERE medicine_id = ?')->execute([$qty, $medId]);
         jsonResponse(['ok' => true, 'total' => $total, 'txn_id' => $txnId]);
         break;
 
+<<<<<<< HEAD
     case 'restock_medicine':
         requireAuth();
         if (empty($_SESSION['role']) || $_SESSION['role'] !== 'admin')
@@ -237,6 +253,8 @@ switch ($action) {
         jsonResponse(['ok' => true]);
         break;
 
+=======
+>>>>>>> dc703e61d1c000ce5dc5e3cdf295969bee12f36a
     case 'get_invoice':
         $id = $_GET['id'] ?? ($body['txn_id'] ?? null);
         if (!$id)
@@ -246,6 +264,7 @@ switch ($action) {
         $row = $q->fetch(PDO::FETCH_ASSOC);
         if (!$row)
             jsonResponse(['ok' => false, 'error' => 'Not found']);
+<<<<<<< HEAD
         
         // Permission check: admin can print everything; normal user can only print their own
         if (isset($_SESSION['role']) && $_SESSION['role'] === 'user') {
@@ -256,6 +275,8 @@ switch ($action) {
             jsonResponse(['ok' => false, 'error' => 'Authentication required']);
         }
         
+=======
+>>>>>>> dc703e61d1c000ce5dc5e3cdf295969bee12f36a
         jsonResponse(['ok' => true, 'invoice' => $row]);
         break;
 

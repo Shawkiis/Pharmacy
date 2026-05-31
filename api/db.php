@@ -32,6 +32,7 @@ function getDb()
     $path = $dir . '/pharmacy.db';
     $db = new PDO('sqlite:' . $path);
     $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+<<<<<<< HEAD
     runDbMigrations($db);
     return $db;
 }
@@ -115,6 +116,11 @@ function runDbMigrations($db)
     $db->exec("UPDATE transactions SET payment_method = 'Cash on Delivery' WHERE payment_method IS NULL OR payment_method = ''");
 }
 
+=======
+    return $db;
+}
+
+>>>>>>> dc703e61d1c000ce5dc5e3cdf295969bee12f36a
 function jsonResponse($data)
 {
     header('Content-Type: application/json');
@@ -130,7 +136,11 @@ if (session_status() === PHP_SESSION_NONE)
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type');
+<<<<<<< HEAD
 if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'OPTIONS')
+=======
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS')
+>>>>>>> dc703e61d1c000ce5dc5e3cdf295969bee12f36a
     exit;
 
 ?>
